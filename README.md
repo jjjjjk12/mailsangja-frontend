@@ -92,7 +92,19 @@
 
 ## CI/CD 및 배포 파이프라인
 
-GitHub Actions 워크플로우는 `.github/workflows/deploy-pages.yml`에서 관리합니다.
+### 로컬 Kubernetes 배포용 이미지
+
+`.github/workflows/build-image.yml`은 `main` 푸시 또는 수동 실행 시
+`linux/amd64`와 `linux/arm64` 이미지를 GHCR에 게시합니다.
+빌드한 커밋의 전체 SHA로 `ghcr.io/<owner>/mailsangja-frontend:sha-<commit>` 태그를 지정합니다.
+배포하려면 매니페스트 레포의 `apps/mailsangja/frontend.yaml`에서 이미지 태그를 갱신하고 Argo CD에서 동기화합니다.
+
+브라우저가 접속할 API 주소는 빌드 시 결정되며 기본값은 `http://localhost:8080`입니다.
+다른 주소로 빌드할 때는 Docker 빌드 인자 `VITE_API_BASE_URL`을 지정하세요.
+
+### GitHub Pages
+
+포크에서는 `.github/workflows/deploy-pages.yml`을 수동으로 실행할 수 있습니다. 원본 레포의 동작은 다음과 같습니다.
 
 - `main` 브랜치로 push되거나 `main` 대상 pull request가 생성되면 빌드 검증을 실행합니다.
 - `workflow_dispatch`를 통해 수동 실행할 수 있습니다.
